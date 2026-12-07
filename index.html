@@ -177,7 +177,7 @@ const CH={C4:[0,4,7],F4:[0,4,9],G4:[0,4,7],D4:[0,4,7],A4:[0,3,7],B4:[0,3,6]};
 function stab(t,root){const f0=F[root];for(const st of CH[root]||[0,4,7]){tone(t,f0*Math.pow(2,st/12),.11,.045,'square');}}
 function hat(t,v){const s=ac.createBufferSource(),h=ac.createBiquadFilter(),g=ac.createGain();s.buffer=noise;h.type='highpass';h.frequency.value=8000;
   g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+.04);s.connect(h);h.connect(g);g.connect(master);s.start(t);s.stop(t+.05);}
-function loop(){if(!playing)return;const b=.215,t=ac.currentTime+.06;let tot=0;
+function loop(){if(!playing)return;const b=.31,t=ac.currentTime+.06;let tot=0;
   for(const [n,l] of SONG){lead(t+tot*b,F[n],Math.max(.2,l*b*1.05));tot+=l;}
   for(let i=0;i<tot;i++){const q=t+i*b,root=BASS[Math.floor(i/2)];
     tone(q,62,.14,.45,'sine',38);                                              // bombo en cada tiempo
