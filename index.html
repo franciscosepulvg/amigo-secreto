@@ -66,6 +66,20 @@ background:radial-gradient(circle at 50% 40%,#e8304a 0%,#a50f24 60%,#6d0816 100%
 #intro .t1{font:700 clamp(40px,11vw,64px)/1 "Mountains of Christmas",cursive;text-shadow:0 3px 0 #6d0816}
 #intro .t2{font-weight:900;font-size:20px;background:var(--gold);color:var(--ink);padding:14px 26px;border-radius:999px;box-shadow:0 6px 0 #b8862f;animation:pulse 1.4s ease-in-out infinite}
 @keyframes pulse{50%{transform:scale(1.07)}}
+.tend{position:relative;margin:14px -18px 0;overflow:hidden;padding:18px 0 10px;mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent)}
+.tend::before{content:"";position:absolute;left:0;right:0;top:22px;height:3px;background:linear-gradient(90deg,var(--gold),#fff6,var(--gold));box-shadow:0 2px 6px #0006}
+.track{display:flex;gap:18px;width:max-content;animation:slide 45s linear infinite;padding:0 9px}
+@keyframes slide{to{transform:translateX(-50%)}}
+.pol{position:relative;flex:none;margin:0;width:118px;background:#fff;padding:7px 7px 26px;border-radius:3px;box-shadow:0 8px 18px #0007;transform:rotate(var(--r));transform-origin:50% 0;animation:sway 3.5s ease-in-out infinite;animation-delay:var(--d)}
+@keyframes sway{50%{transform:rotate(calc(var(--r) * -1))}}
+.pol img{display:block;width:100%;aspect-ratio:4/5;object-fit:cover;border-radius:2px}
+.pol figcaption{position:absolute;left:0;right:0;bottom:4px;text-align:center;font:700 15px "Mountains of Christmas",cursive;color:var(--red)}
+.pol .pin{position:absolute;top:-10px;left:50%;width:12px;height:24px;margin-left:-6px;background:var(--red);border-radius:3px;box-shadow:inset -3px 0 #0003}
+.pol .deco{position:absolute;width:46px;height:40px;pointer-events:none}
+.pol .hat{top:-14px;left:-14px;transform:rotate(-22deg)}
+.pol .holly{bottom:16px;right:-12px}
+.pol .star{top:-12px;right:-12px;width:30px;height:30px}
+@media(prefers-reduced-motion:reduce){.track,.pol{animation:none}.tend{overflow-x:auto}}
 .foot{margin-top:26px;font-size:15px;opacity:.85}
 form{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:12px}
 input{font:700 20px Nunito,sans-serif;min-height:56px;width:min(220px,100%);border-radius:16px;border:3px solid var(--gold);background:#fff;color:var(--ink);text-align:center;letter-spacing:.1em;text-transform:lowercase}
@@ -116,11 +130,20 @@ const GIFT=`<svg viewBox="0 0 400 320" aria-hidden="true"><ellipse cx="200" cy="
 <rect x="184" y="140" width="32" height="160" fill="#f4c04e"/><rect x="200" y="140" width="16" height="160" fill="#d9a12f"/>
 <g class="lid"><rect x="54" y="100" width="292" height="46" rx="10" fill="#e8304a"/><rect x="54" y="130" width="292" height="16" rx="5" fill="#b8122a"/>
 <rect x="184" y="100" width="32" height="46" fill="#f4c04e"/><path d="M200 102C145 30 100 65 135 98Z" fill="#f4c04e"/><path d="M200 102C255 30 300 65 265 98Z" fill="#ffd36e"/><circle cx="200" cy="100" r="14" fill="#d9a12f"/></g></g></svg>`;
+const FOTOS=[1,2,3,4,5,6,7,8].map(i=>'fotos/foto'+i+'.jpg');
+const CAPS=["¡Jo jo jo!","Feliz Navidad","Familia","Navidad 2026","¡Salud!","Los queremos","Con cariño","¡A celebrar!"];
+const HAT='<svg class="deco hat" viewBox="0 0 46 40"><path d="M4 32C10 14 22 4 38 8c-6 6-8 14-6 24Z" fill="#d1162f"/><rect x="0" y="29" width="36" height="9" rx="4.5" fill="#fff"/><circle cx="40" cy="8" r="5" fill="#fff"/></svg>';
+const HOLLY='<svg class="deco holly" viewBox="0 0 46 40"><path d="M22 20C14 8 4 12 2 6c8 0 10-4 20 14Z" fill="#1f8a4c"/><path d="M24 20C32 8 42 12 44 6c-8 0-10-4-20 14Z" fill="#167a40"/><circle cx="20" cy="22" r="4.5" fill="#d1162f"/><circle cx="27" cy="23" r="4.5" fill="#e8304a"/><circle cx="23" cy="28" r="4.5" fill="#b8122a"/></svg>';
+const STAR='<svg class="deco star" viewBox="0 0 30 30"><path d="M15 1l4 9 10 1-7.5 7 2 10L15 23l-8.5 5 2-10L1 11l10-1Z" fill="#f4c04e" stroke="#d9a12f"/></svg>';
+function tendedero(){const sh=[...FOTOS].sort(()=>Math.random()-.5),deco=[HAT,HOLLY,STAR,''];
+  const one=sh.map((f,i)=>`<figure class="pol" style="--r:${(Math.random()*8-4).toFixed(1)}deg;--d:${(-Math.random()*3).toFixed(1)}s"><span class="pin"></span><img src="${f}" alt="Foto de la familia" loading="lazy">${deco[(i+Math.floor(Math.random()*4))%4]}<figcaption>${CAPS[i%CAPS.length]}</figcaption></figure>`).join('');
+  return `<div class="tend" aria-label="Fotos de la familia"><div class="track">${one}${one.replace(/alt="Foto de la familia"/g,'alt="" aria-hidden="true"')}</div></div>`;}
 const ideasHTML=(key,who)=>{const d=IDEAS[key];return `<h3>Para ${esc(who)} · ${esc(d.rol)}</h3><ul>${d.l.map(i=>`<li>${esc(i)}</li>`).join('')}</ul>`};
 
 function reveal(d){
   const two=!!d.x;
   app.innerHTML=`<h1>¡Feliz Navidad!</h1><p class="sub">Amigo secreto familiar · 2026</p>
+  ${tendedero()}
   <p class="hello">Hola, <b>${esc(SHORT[d.g])}</b>. Tu regalo te está esperando…</p>
   <div class="giftwrap" id="gw" role="button" tabindex="0" aria-label="Abrir regalo">${GIFT}</div>
   <button class="btn" id="open">🎁 Abrir mi regalo</button>
@@ -143,6 +166,7 @@ function reveal(d){
 }
 function home(){
   app.innerHTML=`<h1>¡Feliz Navidad!</h1><p class="sub">Amigo secreto familiar · 2026</p>
+  ${tendedero()}
   <div class="giftwrap">${GIFT}</div>
   <p class="hello">Escribe el código que te llegó<br>para abrir tu regalo.</p>
   <form id="f"><input id="code" maxlength="10" autocomplete="off" placeholder="tu código" aria-label="Tu código"><button class="btn">Ver</button></form>
