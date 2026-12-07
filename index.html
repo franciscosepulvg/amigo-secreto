@@ -93,8 +93,8 @@ const IDEAS={
  2:{rol:"Mamá y abuela",l:["Set de cremas o cuidado personal","Colonia o body splash con un aroma rico","Álbum o marco con fotos de Mateo","Algo sentimental: una carta o un recuerdo familiar"]},
  3:{rol:"Hermana, tía y trekkinera",l:["Botella o termo para salir de trekking","Cuello térmico, gorro o calcetines de trekking","Algo útil para el jardín infantil: stickers, timbres o agenda","Foto enmarcada con su sobrino Mateo"]},
  4:{rol:"Pareja y mamá de Mateo",l:["Maquillaje: labial, paleta o máscara de pestañas","Set de cuidado personal","Calcetines antideslizantes o botella para pilates","Recuerdo de maternidad: marco con huellita o foto con Mateo"]},
- e1:{rol:"Nieta grande y futura emprendedora de uñas",l:["Esmaltes, limas o pinceles para su emprendimiento","Maquillaje: gloss, rubor o delineador","Body splash o crema con aroma rico","Organizador o neceser para sus productos"]},
- e2:{rol:"El regalón de 4 meses",l:["Juguete sensorial: sonajero, mordedor o pelota de texturas","Libro de cuentos de tela o de cartón","Ropita de la talla que viene","Babero o muselina bonita"]},
+ e1:{rol:"La nieta grande, ¡y futura manicurista!",l:["Esmaltes, limas o pinceles para su emprendimiento","Maquillaje: gloss, rubor o delineador","Body splash o crema con aroma rico","Organizador o neceser para sus productos"]},
+ e2:{rol:"El nieto menor, de 4 meses",l:["Juguete sensorial: sonajero, mordedor o pelota de texturas","Libro de cuentos de tela o de cartón","Ropita de la talla que viene","Babero o muselina bonita"]},
  e3:{rol:"Bisabuelo de Mateo",l:["Dulces o chocolates sin azúcar","Colonia o loción rica","Un set de bingo o cartones para jugar en familia","Foto enmarcada con su bisnieto Mateo"]}
 };
 const A="abcdefghjkmnpqrstuvwxyz23456789",N=A.length;
@@ -130,7 +130,7 @@ function reveal(d){
     ${two?`<p class="and">y también</p><p class="name">${esc(EXTRA[d.x-1])}</p>`:''}
     <span class="tag">🤫 Shhh… es un secreto</span>
     <div class="card"><h2>Tu presupuesto</h2>
-      <div class="budget">${two?`Hasta <b>$20.000</b> en total: dos regalitos de unos <b>$10.000</b> cada uno.`:`Hasta <b>$20.000</b> para un regalo especial y significativo.`}</div>
+      <div class="budget">${two?`Hasta <b>$20.000</b> en total: dos regalos igual de especiales, de unos <b>$10.000</b> cada uno.`:`Hasta <b>$20.000</b> para un regalo especial y significativo.`}</div>
       <h2 style="margin-top:20px">Ideas de regalo</h2>
       <p class="hint">Son solo sugerencias para inspirarte. ¡Tú eliges el regalo!</p>
       ${ideasHTML(d.r,SHORT[d.r])}${two?ideasHTML('e'+d.x,EXTRA[d.x-1].split(' ')[0]):''}
@@ -173,16 +173,22 @@ function clap(t){const s=ac.createBufferSource(),bp=ac.createBiquadFilter(),g=ac
   g.gain.setValueAtTime(.22,t);g.gain.exponentialRampToValueAtTime(.001,t+.16);s.connect(bp);bp.connect(g);g.connect(master);s.start(t);s.stop(t+.17);}
 function scrape(t,d,vol){const s=ac.createBufferSource(),h=ac.createBiquadFilter(),g=ac.createGain();s.buffer=noise;h.type='highpass';h.frequency.value=5000;
   g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+d);s.connect(h);h.connect(g);g.connect(master);s.start(t);s.stop(t+d);}
-function loop(){if(!playing)return;const b=.25,t=ac.currentTime+.06;let tot=0;
-  for(const [n,l] of SONG){lead(t+tot*b,F[n],Math.max(.22,l*b*1.05));tot+=l;}
-  for(let i=0;i<tot;i++){const q=t+i*b;
-    scrape(q,.12,.2);scrape(q+b*.5,.05,.12);scrape(q+b*.75,.05,.12);           // güiro
-    tone(q,60,.12,.35,'sine',40);                                               // bombo
-    if(i%2===1){clap(q);tone(q+b*.5,330,.1,.12,'triangle',300);}                 // palmas y timbal
-    else tone(q+b*.5,500,.08,.1,'triangle',470);
-    if(i%8===7){tone(q+b*.5,420,.08,.14,'triangle');tone(q+b*.75,360,.08,.14,'triangle');} // repique de timbales
-    tone(q+b*.5,780,.04,.03,'square');}                                          // cencerro
-  BASS.forEach((n,j)=>{const q=t+j*2*b;tone(q,F[n]/4,.22,.34,'sawtooth');tone(q+b,F[n]/4*1.5,.18,.26,'sawtooth');tone(q+b*1.5,F[n]/4,.14,.22,'sawtooth');}); // bajo villero
+const CH={C4:[0,4,7],F4:[0,4,9],G4:[0,4,7],D4:[0,4,7],A4:[0,3,7],B4:[0,3,6]};
+function stab(t,root){const f0=F[root];for(const st of CH[root]||[0,4,7]){tone(t,f0*Math.pow(2,st/12),.11,.045,'square');}}
+function hat(t,v){const s=ac.createBufferSource(),h=ac.createBiquadFilter(),g=ac.createGain();s.buffer=noise;h.type='highpass';h.frequency.value=8000;
+  g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+.04);s.connect(h);h.connect(g);g.connect(master);s.start(t);s.stop(t+.05);}
+function loop(){if(!playing)return;const b=.215,t=ac.currentTime+.06;let tot=0;
+  for(const [n,l] of SONG){lead(t+tot*b,F[n],Math.max(.2,l*b*1.05));tot+=l;}
+  for(let i=0;i<tot;i++){const q=t+i*b,root=BASS[Math.floor(i/2)];
+    tone(q,62,.14,.45,'sine',38);                                              // bombo en cada tiempo
+    for(let k=0;k<4;k++)hat(q+k*b/4,k%2?.05:.09);                               // charleston en semicorcheas
+    scrape(q,.1,.16);scrape(q+b*.5,.04,.1);scrape(q+b*.75,.04,.1);              // güiro
+    stab(q+b*.5,root);                                                           // acordes en el contratiempo
+    if(i%2===1)clap(q);                                                          // palmas
+    if(i%2===0)tone(q+b*.75,520,.07,.1,'triangle',480);
+    if(i%8===7){tone(q,440,.07,.16,'triangle');tone(q+b*.25,400,.07,.16,'triangle');tone(q+b*.5,360,.07,.16,'triangle');tone(q+b*.75,320,.07,.16,'triangle');} // repique
+  }
+  BASS.forEach((n,j)=>{const q=t+j*2*b;tone(q,F[n]/4,.18,.34,'sawtooth');tone(q+b*.75,F[n]/4,.1,.2,'sawtooth');tone(q+b,F[n]/4*1.5,.16,.28,'sawtooth');tone(q+b*1.5,F[n]/2,.12,.22,'sawtooth');}); // bajo
   timer=setTimeout(loop,tot*b*1000-60);}
 function startMusic(){try{
   if(!ac){ac=new (window.AudioContext||window.webkitAudioContext)();noise=ac.createBuffer(1,ac.sampleRate*.3,ac.sampleRate);const d=noise.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;}
