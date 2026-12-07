@@ -59,6 +59,13 @@ h1{font:700 clamp(40px,10vw,64px)/1 "Mountains of Christmas",cursive;margin:14px
 .hint{margin:0 0 6px;font-size:15px;color:#5b6b62;font-style:italic}
 .tap{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:6;background:var(--gold);color:var(--ink);font-weight:900;border-radius:999px;padding:10px 18px;box-shadow:0 8px 20px #0006;animation:bob 1.2s ease-in-out infinite;white-space:nowrap}
 .tap[hidden]{display:none}@keyframes bob{50%{transform:translate(-50%,-6px)}}
+#intro{position:fixed;inset:0;z-index:20;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;padding:24px;cursor:pointer;
+background:radial-gradient(circle at 50% 40%,#e8304a 0%,#a50f24 60%,#6d0816 100%);color:#fff;transition:opacity .6s,transform .6s}
+#intro.gone{opacity:0;transform:scale(1.15);pointer-events:none}
+#intro .star{font-size:64px;animation:bob 1.2s ease-in-out infinite;display:block}
+#intro .t1{font:700 clamp(40px,11vw,64px)/1 "Mountains of Christmas",cursive;text-shadow:0 3px 0 #6d0816}
+#intro .t2{font-weight:900;font-size:20px;background:var(--gold);color:var(--ink);padding:14px 26px;border-radius:999px;box-shadow:0 6px 0 #b8862f;animation:pulse 1.4s ease-in-out infinite}
+@keyframes pulse{50%{transform:scale(1.07)}}
 .foot{margin-top:26px;font-size:15px;opacity:.85}
 form{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:12px}
 input{font:700 20px Nunito,sans-serif;min-height:56px;width:min(220px,100%);border-radius:16px;border:3px solid var(--gold);background:#fff;color:var(--ink);text-align:center;letter-spacing:.1em;text-transform:lowercase}
@@ -68,6 +75,7 @@ form .btn{margin-top:0}
 </style>
 </head>
 <body>
+<div id="intro" role="button" tabindex="0" aria-label="Entrar con música"><span class="star">🎄</span><div class="t1">¡Llegó la Navidad!</div><div class="t2">🎶 Toca para entrar</div></div>
 <canvas id="snow"></canvas><canvas id="conf"></canvas>
 <div class="lights" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
 <main id="app"></main>
@@ -175,7 +183,10 @@ function setMus(){mus.textContent=playing?'♪':'🔇';mus.setAttribute('aria-la
 mus.onclick=e=>{e.stopPropagation();if(playing){userStopped=true;stopMusic();}else{userStopped=false;startMusic();}};
 const kick=()=>{if(!playing&&!userStopped)startMusic();};
 ['pointerdown','touchend','keydown','click'].forEach(ev=>addEventListener(ev,kick,{passive:true}));
-startMusic();setTimeout(setMus,600);
+const intro=document.getElementById('intro');
+const enter=()=>{if(intro.classList.contains('gone'))return;userStopped=false;startMusic();intro.classList.add('gone');setTimeout(()=>intro.remove(),700);};
+intro.addEventListener('pointerdown',enter);intro.addEventListener('click',enter);intro.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' ')enter();});
+startMusic();setTimeout(()=>{if(playing)enter();setMus();},400);
 
 /* nieve */
 const sc=document.getElementById('snow'),sx=sc.getContext('2d');let fl=[];
