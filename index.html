@@ -79,7 +79,7 @@ form .btn{margin-top:0}
 <canvas id="snow"></canvas><canvas id="conf"></canvas>
 <div class="lights" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
 <main id="app"></main>
-<div class="tap" id="tap" hidden>🎶 Toca la pantalla para la cumbia</div>
+<div class="tap" id="tap" hidden>🎶 Toca la pantalla para la cumbia villera</div>
 <button class="mus" id="mus" aria-label="Música navideña" title="Música navideña">♪</button>
 
 <script>
@@ -152,7 +152,7 @@ function home(){
     else document.getElementById('err').textContent='Ese código no es válido. Revísalo e inténtalo de nuevo.';};
 }
 
-/* música: Jingle Bells (dominio público) con ritmo de cumbia: guacharaca, bajo, cencerro y conga */
+/* música: Jingle Bells (dominio público) en versión cumbia villera: teclado de sierra, güiro, bombo, palmas, timbales y bajo */
 let ac=null,master=null,noise=null,playing=false,timer=null;
 const F={C4:261.6,D4:293.7,E4:329.6,F4:349.2,G4:392,A4:440,B4:493.9,C5:523.3,D5:587.3,E5:659.3,F5:698.5,G5:784};
 const SONG=[["E5",1],["E5",1],["E5",2],["E5",1],["E5",1],["E5",2],["E5",1],["G5",1],["C5",1.5],["D5",.5],["E5",4],
@@ -162,20 +162,31 @@ const SONG=[["E5",1],["E5",1],["E5",2],["E5",1],["E5",1],["E5",2],["E5",1],["G5"
 const BASS=["C4","G4","C4","G4","C4","G4","C4","G4","F4","C4","F4","C4","D4","A4","G4","B4","C4","G4","C4","G4","C4","G4","C4","G4","F4","C4","F4","C4","G4","D4","C4","C4"];
 function tone(t,f,d,vol,type,f2){const o=ac.createOscillator(),g=ac.createGain();o.type=type||'sine';o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+d);
   g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+.008);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g);g.connect(master);o.start(t);o.stop(t+d+.02);}
-function lead(t,f,d){tone(t,f,d,.13,'triangle');tone(t,f*2,d*.6,.05,'sine');}
+function lead(t,f,d){ // teclado villero: sierra con filtro, vibrato y octava
+  const o=ac.createOscillator(),o2=ac.createOscillator(),lf=ac.createOscillator(),lg=ac.createGain(),fl=ac.createBiquadFilter(),g=ac.createGain();
+  o.type='sawtooth';o2.type='square';o.frequency.setValueAtTime(f*0.97,t);o.frequency.linearRampToValueAtTime(f,t+.04);o2.frequency.value=f/2;
+  lf.frequency.value=6;lg.gain.value=f*.012;lf.connect(lg);lg.connect(o.frequency);
+  fl.type='lowpass';fl.frequency.setValueAtTime(3200,t);fl.frequency.exponentialRampToValueAtTime(1200,t+d);fl.Q.value=4;
+  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.075,t+.01);g.gain.setValueAtTime(.06,t+d*.7);g.gain.exponentialRampToValueAtTime(.001,t+d);
+  o.connect(fl);o2.connect(fl);fl.connect(g);g.connect(master);[o,o2,lf].forEach(x=>{x.start(t);x.stop(t+d+.02);});}
+function clap(t){const s=ac.createBufferSource(),bp=ac.createBiquadFilter(),g=ac.createGain();s.buffer=noise;bp.type='bandpass';bp.frequency.value=1500;
+  g.gain.setValueAtTime(.22,t);g.gain.exponentialRampToValueAtTime(.001,t+.16);s.connect(bp);bp.connect(g);g.connect(master);s.start(t);s.stop(t+.17);}
 function scrape(t,d,vol){const s=ac.createBufferSource(),h=ac.createBiquadFilter(),g=ac.createGain();s.buffer=noise;h.type='highpass';h.frequency.value=5000;
   g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+d);s.connect(h);h.connect(g);g.connect(master);s.start(t);s.stop(t+d);}
-function loop(){if(!playing)return;const b=.3,t=ac.currentTime+.06;let tot=0;
-  for(const [n,l] of SONG){lead(t+tot*b,F[n],Math.max(.3,l*b*1.2));tot+=l;}
+function loop(){if(!playing)return;const b=.25,t=ac.currentTime+.06;let tot=0;
+  for(const [n,l] of SONG){lead(t+tot*b,F[n],Math.max(.22,l*b*1.05));tot+=l;}
   for(let i=0;i<tot;i++){const q=t+i*b;
-    scrape(q,.14,.16);scrape(q+b*.5,.05,.09);scrape(q+b*.75,.05,.09);   // guacharaca
-    tone(q+b*.5,820,.05,.035,'square');                                 // cencerro en el contratiempo
-    if(i%2===1)tone(q+b*.5,210,.18,.18,'sine',130);}                     // conga
-  BASS.forEach((n,j)=>{const q=t+j*2*b;tone(q,F[n]/4,.28,.32,'triangle');tone(q+b*1.5,F[n]/4*1.5,.2,.22,'triangle');}); // bajo
+    scrape(q,.12,.2);scrape(q+b*.5,.05,.12);scrape(q+b*.75,.05,.12);           // güiro
+    tone(q,60,.12,.35,'sine',40);                                               // bombo
+    if(i%2===1){clap(q);tone(q+b*.5,330,.1,.12,'triangle',300);}                 // palmas y timbal
+    else tone(q+b*.5,500,.08,.1,'triangle',470);
+    if(i%8===7){tone(q+b*.5,420,.08,.14,'triangle');tone(q+b*.75,360,.08,.14,'triangle');} // repique de timbales
+    tone(q+b*.5,780,.04,.03,'square');}                                          // cencerro
+  BASS.forEach((n,j)=>{const q=t+j*2*b;tone(q,F[n]/4,.22,.34,'sawtooth');tone(q+b,F[n]/4*1.5,.18,.26,'sawtooth');tone(q+b*1.5,F[n]/4,.14,.22,'sawtooth');}); // bajo villero
   timer=setTimeout(loop,tot*b*1000-60);}
 function startMusic(){try{
   if(!ac){ac=new (window.AudioContext||window.webkitAudioContext)();noise=ac.createBuffer(1,ac.sampleRate*.3,ac.sampleRate);const d=noise.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;}
-  const p=ac.resume();const go=()=>{if(ac.state==='running'&&!playing){master=ac.createGain();master.gain.value=.9;master.connect(ac.destination);playing=true;loop();}setMus();};
+  const p=ac.resume();const go=()=>{if(ac.state==='running'&&!playing){master=ac.createGain();master.gain.value=.8;const cp=ac.createDynamicsCompressor();cp.threshold.value=-14;cp.ratio.value=4;master.connect(cp);cp.connect(ac.destination);playing=true;loop();}setMus();};
   p&&p.then?p.then(go,go):go();}catch(e){}}
 function stopMusic(){playing=false;clearTimeout(timer);if(master){try{master.gain.setValueAtTime(0,ac.currentTime);master.disconnect();}catch(e){}}setMus();}
 const mus=document.getElementById('mus'),tap=document.getElementById('tap');let userStopped=false;
