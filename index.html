@@ -56,6 +56,9 @@ h1{font:700 clamp(40px,10vw,64px)/1 "Mountains of Christmas",cursive;margin:14px
 .card li::before{content:"🎁";position:absolute;left:12px;top:9px}
 .budget{background:linear-gradient(135deg,#fff3d6,#ffe7ea);border-radius:16px;padding:14px 16px;font-weight:700;margin-top:4px}
 .budget b{color:var(--red);font-size:20px}
+.hint{margin:0 0 6px;font-size:15px;color:#5b6b62;font-style:italic}
+.tap{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:6;background:var(--gold);color:var(--ink);font-weight:900;border-radius:999px;padding:10px 18px;box-shadow:0 8px 20px #0006;animation:bob 1.2s ease-in-out infinite;white-space:nowrap}
+.tap[hidden]{display:none}@keyframes bob{50%{transform:translate(-50%,-6px)}}
 .foot{margin-top:26px;font-size:15px;opacity:.85}
 form{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:12px}
 input{font:700 20px Nunito,sans-serif;min-height:56px;width:min(220px,100%);border-radius:16px;border:3px solid var(--gold);background:#fff;color:var(--ink);text-align:center;letter-spacing:.1em;text-transform:lowercase}
@@ -68,6 +71,7 @@ form .btn{margin-top:0}
 <canvas id="snow"></canvas><canvas id="conf"></canvas>
 <div class="lights" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
 <main id="app"></main>
+<div class="tap" id="tap" hidden>🎶 Toca la pantalla para la cumbia</div>
 <button class="mus" id="mus" aria-label="Música navideña" title="Música navideña">♪</button>
 
 <script>
@@ -76,14 +80,14 @@ const NAMES=["Francisco Sepúlveda (hijo)","Francisco Sepúlveda (padre)","Marce
 const SHORT=["Francisco","Francisco","Marcela","Maura","Valentina"];
 const EXTRA=["Araceli Ojeda","Mateo Sepúlveda","Eduardo Guerrero"];
 const IDEAS={
- 0:{rol:"Hijo, y papá primerizo de Mateo",l:["Taza o termo con una foto de Mateo","Guantes o gorro térmico para el frío de terreno","Café de grano rico o chocolates para las mañanas","Marco “Mi primera Navidad como papá”"]},
- 1:{rol:"Papá y abuelo",l:["Portarretrato con una foto junto a su nieto Mateo","Termo o set para su café o mate","Una bufanda abrigada o un buen libro","Taza “El mejor abuelo del mundo”"]},
- 2:{rol:"Mamá y abuela",l:["Álbum o marco con fotos de Mateo","Set de cremas, velas o aromaterapia","Una planta bonita con macetero decorado","Pañuelo o bufanda suave"]},
- 3:{rol:"Hermana y tía",l:["Agenda o planner 2027","Set de lápices bonitos y stickers","Taza con un mensaje cariñoso","Vale por una salida de hermanos"]},
- e1:{rol:"Sobrina",l:["Un libro o cómic entretenido","Accesorio o algo de su artista favorito","Juego de mesa para jugar en familia","Set de arte o manualidades"]},
- 4:{rol:"Pareja y mamá de Mateo",l:["Kit de autocuidado: sales de baño, crema y vela","Joyita sencilla con la inicial de Mateo","Pijama o bata cómoda","Marco con una foto de ella con Mateo"]},
- e2:{rol:"El regalón de la familia",l:["Libro de tela o de texturas","Sonajero o mordedor","Ropita de la talla que viene","Peluche suave y lavable"]},
- e3:{rol:"El abuelo de la familia",l:["Foto enmarcada con su bisnieto Mateo","Chocolates o dulces que le gusten","Calcetines o pantuflas abrigadas","Una carta escrita a mano por toda la familia"]}
+ 0:{rol:"Papá de Mateo",l:["Un perfume o colonia rica","Un jockey con estilo","Dulces o un tarro de Nutella","Lentes de sol","Taza o llavero con una foto de Mateo"]},
+ 1:{rol:"Papá, abuelo y fan de Dragon Ball",l:["Polera, taza o figura de Dragon Ball","Libro o taza de chistes cortos","Portarretrato con una foto junto a Mateo","Una carta escrita a mano (es muy sentimental)"]},
+ 2:{rol:"Mamá y abuela",l:["Set de cremas o cuidado personal","Colonia o body splash con un aroma rico","Álbum o marco con fotos de Mateo","Algo sentimental: una carta o un recuerdo familiar"]},
+ 3:{rol:"Hermana, tía y trekkinera",l:["Botella o termo para salir de trekking","Cuello térmico, gorro o calcetines de trekking","Algo útil para el jardín infantil: stickers, timbres o agenda","Foto enmarcada con su sobrino Mateo"]},
+ 4:{rol:"Pareja y mamá de Mateo",l:["Maquillaje: labial, paleta o máscara de pestañas","Set de cuidado personal","Calcetines antideslizantes o botella para pilates","Recuerdo de maternidad: marco con huellita o foto con Mateo"]},
+ e1:{rol:"Nieta grande y futura emprendedora de uñas",l:["Esmaltes, limas o pinceles para su emprendimiento","Maquillaje: gloss, rubor o delineador","Body splash o crema con aroma rico","Organizador o neceser para sus productos"]},
+ e2:{rol:"El regalón de 4 meses",l:["Juguete sensorial: sonajero, mordedor o pelota de texturas","Libro de cuentos de tela o de cartón","Ropita de la talla que viene","Babero o muselina bonita"]},
+ e3:{rol:"Bisabuelo de Mateo",l:["Dulces o chocolates sin azúcar","Colonia o loción rica","Un set de bingo o cartones para jugar en familia","Foto enmarcada con su bisnieto Mateo"]}
 };
 const A="abcdefghjkmnpqrstuvwxyz23456789",N=A.length;
 const app=document.getElementById('app');
@@ -120,6 +124,7 @@ function reveal(d){
     <div class="card"><h2>Tu presupuesto</h2>
       <div class="budget">${two?`Hasta <b>$20.000</b> en total: dos regalitos de unos <b>$10.000</b> cada uno.`:`Hasta <b>$20.000</b> para un regalo especial y significativo.`}</div>
       <h2 style="margin-top:20px">Ideas de regalo</h2>
+      <p class="hint">Son solo sugerencias para inspirarte. ¡Tú eliges el regalo!</p>
       ${ideasHTML(d.r,SHORT[d.r])}${two?ideasHTML('e'+d.x,EXTRA[d.x-1].split(' ')[0]):''}
     </div>
     <p class="foot">Nos vemos en Navidad. ¡Que lo disfrutes! 🎄</p>
@@ -139,27 +144,38 @@ function home(){
     else document.getElementById('err').textContent='Ese código no es válido. Revísalo e inténtalo de nuevo.';};
 }
 
-/* música: Jingle Bells (dominio público), sintetizada con campanitas */
-let ac=null,playing=false,timer=null;
+/* música: Jingle Bells (dominio público) con ritmo de cumbia: guacharaca, bajo, cencerro y conga */
+let ac=null,master=null,noise=null,playing=false,timer=null;
 const F={C4:261.6,D4:293.7,E4:329.6,F4:349.2,G4:392,A4:440,B4:493.9,C5:523.3,D5:587.3,E5:659.3,F5:698.5,G5:784};
 const SONG=[["E5",1],["E5",1],["E5",2],["E5",1],["E5",1],["E5",2],["E5",1],["G5",1],["C5",1.5],["D5",.5],["E5",4],
 ["F5",1],["F5",1],["F5",1.5],["F5",.5],["F5",1],["E5",1],["E5",1],["E5",.5],["E5",.5],["E5",1],["D5",1],["D5",1],["E5",1],["D5",2],["G5",2],
 ["E5",1],["E5",1],["E5",2],["E5",1],["E5",1],["E5",2],["E5",1],["G5",1],["C5",1.5],["D5",.5],["E5",4],
 ["F5",1],["F5",1],["F5",1.5],["F5",.5],["F5",1],["E5",1],["E5",1],["E5",.5],["E5",.5],["G5",1],["G5",1],["F5",1],["D5",1],["C5",4]];
 const BASS=["C4","G4","C4","G4","C4","G4","C4","G4","F4","C4","F4","C4","D4","A4","G4","B4","C4","G4","C4","G4","C4","G4","C4","G4","F4","C4","F4","C4","G4","D4","C4","C4"];
-function bell(t,f,d,vol){const o=ac.createOscillator(),o2=ac.createOscillator(),g=ac.createGain();
-  o.type='sine';o2.type='triangle';o.frequency.value=f;o2.frequency.value=f*2;
-  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+.01);g.gain.exponentialRampToValueAtTime(.001,t+d);
-  o.connect(g);o2.connect(g);g.connect(ac.destination);o.start(t);o2.start(t);o.stop(t+d);o2.stop(t+d);}
-function loop(){if(!playing)return;const b=.27;let t=ac.currentTime+.05,tot=0;
-  for(const [n,l] of SONG){bell(t+tot*b,F[n],Math.max(.35,l*b*1.4),.16);tot+=l;}
-  BASS.forEach((n,i)=>bell(t+i*2*b,F[n]/2,.5,.09));
-  timer=setTimeout(loop,tot*b*1000);}
-function startMusic(){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.resume();if(!playing){playing=true;loop();}setMus();}catch(e){}}
-function stopMusic(){playing=false;clearTimeout(timer);setMus();}
-const mus=document.getElementById('mus');
-function setMus(){mus.textContent=playing?'♪':'🔇';mus.setAttribute('aria-label',playing?'Pausar música':'Poner música navideña');}
-mus.onclick=()=>playing?stopMusic():startMusic();setMus();
+function tone(t,f,d,vol,type,f2){const o=ac.createOscillator(),g=ac.createGain();o.type=type||'sine';o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+d);
+  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+.008);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g);g.connect(master);o.start(t);o.stop(t+d+.02);}
+function lead(t,f,d){tone(t,f,d,.13,'triangle');tone(t,f*2,d*.6,.05,'sine');}
+function scrape(t,d,vol){const s=ac.createBufferSource(),h=ac.createBiquadFilter(),g=ac.createGain();s.buffer=noise;h.type='highpass';h.frequency.value=5000;
+  g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+d);s.connect(h);h.connect(g);g.connect(master);s.start(t);s.stop(t+d);}
+function loop(){if(!playing)return;const b=.3,t=ac.currentTime+.06;let tot=0;
+  for(const [n,l] of SONG){lead(t+tot*b,F[n],Math.max(.3,l*b*1.2));tot+=l;}
+  for(let i=0;i<tot;i++){const q=t+i*b;
+    scrape(q,.14,.16);scrape(q+b*.5,.05,.09);scrape(q+b*.75,.05,.09);   // guacharaca
+    tone(q+b*.5,820,.05,.035,'square');                                 // cencerro en el contratiempo
+    if(i%2===1)tone(q+b*.5,210,.18,.18,'sine',130);}                     // conga
+  BASS.forEach((n,j)=>{const q=t+j*2*b;tone(q,F[n]/4,.28,.32,'triangle');tone(q+b*1.5,F[n]/4*1.5,.2,.22,'triangle');}); // bajo
+  timer=setTimeout(loop,tot*b*1000-60);}
+function startMusic(){try{
+  if(!ac){ac=new (window.AudioContext||window.webkitAudioContext)();noise=ac.createBuffer(1,ac.sampleRate*.3,ac.sampleRate);const d=noise.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;}
+  const p=ac.resume();const go=()=>{if(ac.state==='running'&&!playing){master=ac.createGain();master.gain.value=.9;master.connect(ac.destination);playing=true;loop();}setMus();};
+  p&&p.then?p.then(go,go):go();}catch(e){}}
+function stopMusic(){playing=false;clearTimeout(timer);if(master){try{master.gain.setValueAtTime(0,ac.currentTime);master.disconnect();}catch(e){}}setMus();}
+const mus=document.getElementById('mus'),tap=document.getElementById('tap');let userStopped=false;
+function setMus(){mus.textContent=playing?'♪':'🔇';mus.setAttribute('aria-label',playing?'Pausar música':'Poner música navideña');tap.hidden=playing||userStopped;}
+mus.onclick=e=>{e.stopPropagation();if(playing){userStopped=true;stopMusic();}else{userStopped=false;startMusic();}};
+const kick=()=>{if(!playing&&!userStopped)startMusic();};
+['pointerdown','touchend','keydown','click'].forEach(ev=>addEventListener(ev,kick,{passive:true}));
+startMusic();setTimeout(setMus,600);
 
 /* nieve */
 const sc=document.getElementById('snow'),sx=sc.getContext('2d');let fl=[];
