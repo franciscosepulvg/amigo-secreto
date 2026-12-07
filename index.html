@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Amigo secreto familiar</title>
+<meta property="og:title" content="🎄 Amigo secreto familiar · Navidad 2026">
+<meta property="og:description" content="Abre tu regalo y descubre a quién te tocó.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Mountains+of+Christmas:wght@700&family=Nunito:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+/* VOICE: alegre, familiar, de fiesta navideña
+   IDEA: una tarjeta navideña viva que se abre como un regalo
+   PICTURE: árbol iluminado y caja de regalo que salta y se abre, con nieve cayendo
+   COLOUR and TYPE: rojo navidad, verde pino, dorado de luces; Mountains of Christmas + Nunito
+   LAYOUT: una columna, la caja al centro, el resultado y los consejos de regalo debajo */
+:root{--red:#d1162f;--red2:#a50f24;--pine:#0e4d36;--pine2:#08301f;--gold:#f4c04e;--cream:#fff8ec;--ink:#1d2a22}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{min-height:100vh;font:17px/1.55 Nunito,system-ui,sans-serif;color:var(--cream);background:radial-gradient(ellipse at 50% -10%,#1b7a55 0%,var(--pine) 40%,var(--pine2) 100%);overflow-x:clip}
+#snow{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:1}
+#conf{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:5}
+.lights{position:relative;z-index:2;height:34px;display:flex;justify-content:space-around;padding:0 6px;background:linear-gradient(#0003,#0000)}
+.lights i{width:12px;height:18px;border-radius:50% 50% 45% 45%;margin-top:12px;animation:blink 1.6s infinite}
+.lights i:nth-child(4n+1){background:#ff3b55;animation-delay:0s}.lights i:nth-child(4n+2){background:var(--gold);animation-delay:.4s}
+.lights i:nth-child(4n+3){background:#4fd1ff;animation-delay:.8s}.lights i:nth-child(4n){background:#6dff9a;animation-delay:1.2s}
+@keyframes blink{0%,100%{opacity:1;box-shadow:0 0 14px currentColor}50%{opacity:.35}}
+main{position:relative;z-index:2;max-width:620px;margin:0 auto;padding:8px 18px 70px;text-align:center}
+h1{font:700 clamp(40px,10vw,64px)/1 "Mountains of Christmas",cursive;margin:14px 0 4px;color:#fff;text-shadow:0 3px 0 var(--red2),0 6px 18px #0008}
+.sub{margin:0 0 6px;color:var(--gold);font-weight:900;letter-spacing:.02em}
+.hello{font-size:20px;margin:18px 0 0}
+.hello b{color:var(--gold)}
+.giftwrap{position:relative;width:min(260px,72vw);margin:10px auto 0;cursor:pointer}
+.giftwrap svg{width:100%;display:block;overflow:visible}
+.shake{animation:wiggle 1.8s ease-in-out infinite;transform-origin:50% 90%}
+@keyframes wiggle{0%,70%,100%{transform:rotate(0)}75%{transform:rotate(-6deg)}80%{transform:rotate(6deg)}85%{transform:rotate(-4deg)}90%{transform:rotate(3deg)}}
+.lid{transition:transform .9s cubic-bezier(.3,1.5,.5,1);transform-origin:200px 120px}
+.open .lid{transform:translate(95px,-40px) rotate(32deg)}
+.open .shake{animation:none}
+.btn{font:900 19px Nunito,sans-serif;min-height:56px;padding:0 30px;border:0;border-radius:999px;background:var(--red);color:#fff;box-shadow:0 6px 0 var(--red2),0 12px 24px #0006;cursor:pointer;margin-top:18px;transition:transform .1s}
+.btn:active{transform:translateY(4px);box-shadow:0 2px 0 var(--red2)}
+.btn:focus-visible,.mus:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+.mus{position:fixed;right:14px;bottom:14px;z-index:6;width:52px;height:52px;border-radius:50%;border:2px solid var(--gold);background:var(--pine2);color:var(--gold);font-size:22px;cursor:pointer}
+.result{display:none;margin-top:6px}
+.open .result{display:block;animation:pop .7s .4s both cubic-bezier(.3,1.6,.5,1)}
+@keyframes pop{from{opacity:0;transform:scale(.7)}to{opacity:1;transform:none}}
+.lbl{font-size:18px;margin:8px 0 0}
+.name{font:700 clamp(38px,10vw,60px)/1.05 "Mountains of Christmas",cursive;color:#fff;margin:6px 0;text-shadow:0 3px 0 var(--red2),0 0 30px #f4c04e88}
+.and{color:var(--gold);font-weight:900;font-size:20px}
+.tag{display:inline-block;background:var(--gold);color:var(--ink);font-weight:900;border-radius:999px;padding:6px 16px;margin:10px 0 0}
+.card{background:var(--cream);color:var(--ink);border-radius:22px;padding:22px 20px;margin-top:22px;text-align:left;box-shadow:0 14px 40px #0006;position:relative}
+.card h2{font:700 30px/1.1 "Mountains of Christmas",cursive;color:var(--red);margin:0 0 4px}
+.card h3{margin:16px 0 6px;font-size:17px;color:var(--pine)}
+.card ul{margin:0;padding-left:0;list-style:none;display:grid;gap:8px}
+.card li{background:#fff;border:2px dashed #f0d9a8;border-radius:14px;padding:10px 12px 10px 44px;position:relative}
+.card li::before{content:"🎁";position:absolute;left:12px;top:9px}
+.budget{background:linear-gradient(135deg,#fff3d6,#ffe7ea);border-radius:16px;padding:14px 16px;font-weight:700;margin-top:4px}
+.budget b{color:var(--red);font-size:20px}
+.foot{margin-top:26px;font-size:15px;opacity:.85}
+form{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:12px}
+input{font:700 20px Nunito,sans-serif;min-height:56px;width:min(220px,100%);border-radius:16px;border:3px solid var(--gold);background:#fff;color:var(--ink);text-align:center;letter-spacing:.1em;text-transform:lowercase}
+form .btn{margin-top:0}
+.err{color:#ffd1d8;font-weight:700;min-height:1.6em;margin:8px 0 0}
+@media(prefers-reduced-motion:reduce){.shake,.lights i,.lid{animation:none;transition:none}}
+</style>
+</head>
+<body>
+<canvas id="snow"></canvas><canvas id="conf"></canvas>
+<div class="lights" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+<main id="app"></main>
+<button class="mus" id="mus" aria-label="Música navideña" title="Música navideña">♪</button>
+
+<script>
+{
+const NAMES=["Francisco Sepúlveda (hijo)","Francisco Sepúlveda (padre)","Marcela Guerrero","Maura Sepúlveda","Valentina Barrios"];
+const SHORT=["Francisco","Francisco","Marcela","Maura","Valentina"];
+const EXTRA=["Araceli Ojeda","Mateo Sepúlveda","Eduardo Guerrero"];
+const IDEAS={
+ 0:{rol:"Hijo, y papá primerizo de Mateo",l:["Taza o termo con una foto de Mateo","Guantes o gorro térmico para el frío de terreno","Café de grano rico o chocolates para las mañanas","Marco “Mi primera Navidad como papá”"]},
+ 1:{rol:"Papá y abuelo",l:["Portarretrato con una foto junto a su nieto Mateo","Termo o set para su café o mate","Una bufanda abrigada o un buen libro","Taza “El mejor abuelo del mundo”"]},
+ 2:{rol:"Mamá y abuela",l:["Álbum o marco con fotos de Mateo","Set de cremas, velas o aromaterapia","Una planta bonita con macetero decorado","Pañuelo o bufanda suave"]},
+ 3:{rol:"Hermana y tía",l:["Agenda o planner 2027","Set de lápices bonitos y stickers","Taza con un mensaje cariñoso","Vale por una salida de hermanos"]},
+ e1:{rol:"Sobrina",l:["Un libro o cómic entretenido","Accesorio o algo de su artista favorito","Juego de mesa para jugar en familia","Set de arte o manualidades"]},
+ 4:{rol:"Pareja y mamá de Mateo",l:["Kit de autocuidado: sales de baño, crema y vela","Joyita sencilla con la inicial de Mateo","Pijama o bata cómoda","Marco con una foto de ella con Mateo"]},
+ e2:{rol:"El regalón de la familia",l:["Libro de tela o de texturas","Sonajero o mordedor","Ropita de la talla que viene","Peluche suave y lavable"]},
+ e3:{rol:"El abuelo de la familia",l:["Foto enmarcada con su bisnieto Mateo","Chocolates o dulces que le gusten","Calcetines o pantuflas abrigadas","Una carta escrita a mano por toda la familia"]}
+};
+const A="abcdefghjkmnpqrstuvwxyz23456789",N=A.length;
+const app=document.getElementById('app');
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function decode(t){
+  t=(t||'').toLowerCase().replace(/[^a-z0-9]/g,'');
+  if(t.length!==7)return null;
+  const v=[...t].map(c=>A.indexOf(c)); if(v.includes(-1))return null;
+  const k=v[0]*7+v[1]*13+v[2]*29;
+  const g=((v[3]-k)%N+N)%N,r=((v[4]-k*3-5)%N+N)%N,x=((v[5]-k*5-2)%N+N)%N;
+  if(g>=NAMES.length||r>=NAMES.length||g===r||x>EXTRA.length)return null;
+  if((v[0]+v[1]+v[2]+g*5+r*11+x*17)%N!==v[6])return null;
+  return {g,r,x};
+}
+const GIFT=`<svg viewBox="0 0 400 320" aria-hidden="true"><ellipse cx="200" cy="305" rx="150" ry="12" fill="#0005"/>
+<g class="shake"><rect x="70" y="140" width="260" height="160" rx="12" fill="#d1162f"/><rect x="70" y="140" width="260" height="24" fill="#a50f24"/>
+<g fill="#fff" opacity=".85"><circle cx="110" cy="200" r="5"/><circle cx="150" cy="255" r="4"/><circle cx="260" cy="210" r="5"/><circle cx="300" cy="265" r="4"/><circle cx="125" cy="280" r="3"/><circle cx="285" cy="180" r="3"/></g>
+<rect x="184" y="140" width="32" height="160" fill="#f4c04e"/><rect x="200" y="140" width="16" height="160" fill="#d9a12f"/>
+<g class="lid"><rect x="54" y="100" width="292" height="46" rx="10" fill="#e8304a"/><rect x="54" y="130" width="292" height="16" rx="5" fill="#b8122a"/>
+<rect x="184" y="100" width="32" height="46" fill="#f4c04e"/><path d="M200 102C145 30 100 65 135 98Z" fill="#f4c04e"/><path d="M200 102C255 30 300 65 265 98Z" fill="#ffd36e"/><circle cx="200" cy="100" r="14" fill="#d9a12f"/></g></g></svg>`;
+const ideasHTML=(key,who)=>{const d=IDEAS[key];return `<h3>Para ${esc(who)} · ${esc(d.rol)}</h3><ul>${d.l.map(i=>`<li>${esc(i)}</li>`).join('')}</ul>`};
+
+function reveal(d){
+  const two=!!d.x;
+  app.innerHTML=`<h1>¡Feliz Navidad!</h1><p class="sub">Amigo secreto familiar · 2026</p>
+  <p class="hello">Hola, <b>${esc(SHORT[d.g])}</b>. Tu regalo te está esperando…</p>
+  <div class="giftwrap" id="gw" role="button" tabindex="0" aria-label="Abrir regalo">${GIFT}</div>
+  <button class="btn" id="open">🎁 Abrir mi regalo</button>
+  <div class="result" aria-live="polite">
+    <p class="lbl">${two?'¡Este año te tocan dos regalos!':'Tu amigo secreto es…'}</p>
+    <p class="name">${esc(NAMES[d.r])}</p>
+    ${two?`<p class="and">y también</p><p class="name">${esc(EXTRA[d.x-1])}</p>`:''}
+    <span class="tag">🤫 Shhh… es un secreto</span>
+    <div class="card"><h2>Tu presupuesto</h2>
+      <div class="budget">${two?`Hasta <b>$20.000</b> en total: dos regalitos de unos <b>$10.000</b> cada uno.`:`Hasta <b>$20.000</b> para un regalo especial y significativo.`}</div>
+      <h2 style="margin-top:20px">Ideas de regalo</h2>
+      ${ideasHTML(d.r,SHORT[d.r])}${two?ideasHTML('e'+d.x,EXTRA[d.x-1].split(' ')[0]):''}
+    </div>
+    <p class="foot">Nos vemos en Navidad. ¡Que lo disfrutes! 🎄</p>
+  </div>`;
+  const go=()=>{if(app.classList.contains('open'))return;app.classList.add('open');document.getElementById('open').style.display='none';startMusic();confetti();};
+  document.getElementById('open').onclick=go;
+  const gw=document.getElementById('gw');gw.onclick=go;gw.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();go();}};
+}
+function home(){
+  app.innerHTML=`<h1>¡Feliz Navidad!</h1><p class="sub">Amigo secreto familiar · 2026</p>
+  <div class="giftwrap">${GIFT}</div>
+  <p class="hello">Escribe el código que te llegó<br>para abrir tu regalo.</p>
+  <form id="f"><input id="code" maxlength="10" autocomplete="off" placeholder="tu código" aria-label="Tu código"><button class="btn">Ver</button></form>
+  <p class="err" id="err"></p>`;
+  document.getElementById('f').onsubmit=e=>{e.preventDefault();const d=decode(document.getElementById('code').value);
+    if(d){try{history.replaceState(null,'','#'+document.getElementById('code').value.trim().toLowerCase())}catch(_){};reveal(d);}
+    else document.getElementById('err').textContent='Ese código no es válido. Revísalo e inténtalo de nuevo.';};
+}
+
+/* música: Jingle Bells (dominio público), sintetizada con campanitas */
+let ac=null,playing=false,timer=null;
+const F={C4:261.6,D4:293.7,E4:329.6,F4:349.2,G4:392,A4:440,B4:493.9,C5:523.3,D5:587.3,E5:659.3,F5:698.5,G5:784};
+const SONG=[["E5",1],["E5",1],["E5",2],["E5",1],["E5",1],["E5",2],["E5",1],["G5",1],["C5",1.5],["D5",.5],["E5",4],
+["F5",1],["F5",1],["F5",1.5],["F5",.5],["F5",1],["E5",1],["E5",1],["E5",.5],["E5",.5],["E5",1],["D5",1],["D5",1],["E5",1],["D5",2],["G5",2],
+["E5",1],["E5",1],["E5",2],["E5",1],["E5",1],["E5",2],["E5",1],["G5",1],["C5",1.5],["D5",.5],["E5",4],
+["F5",1],["F5",1],["F5",1.5],["F5",.5],["F5",1],["E5",1],["E5",1],["E5",.5],["E5",.5],["G5",1],["G5",1],["F5",1],["D5",1],["C5",4]];
+const BASS=["C4","G4","C4","G4","C4","G4","C4","G4","F4","C4","F4","C4","D4","A4","G4","B4","C4","G4","C4","G4","C4","G4","C4","G4","F4","C4","F4","C4","G4","D4","C4","C4"];
+function bell(t,f,d,vol){const o=ac.createOscillator(),o2=ac.createOscillator(),g=ac.createGain();
+  o.type='sine';o2.type='triangle';o.frequency.value=f;o2.frequency.value=f*2;
+  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+.01);g.gain.exponentialRampToValueAtTime(.001,t+d);
+  o.connect(g);o2.connect(g);g.connect(ac.destination);o.start(t);o2.start(t);o.stop(t+d);o2.stop(t+d);}
+function loop(){if(!playing)return;const b=.27;let t=ac.currentTime+.05,tot=0;
+  for(const [n,l] of SONG){bell(t+tot*b,F[n],Math.max(.35,l*b*1.4),.16);tot+=l;}
+  BASS.forEach((n,i)=>bell(t+i*2*b,F[n]/2,.5,.09));
+  timer=setTimeout(loop,tot*b*1000);}
+function startMusic(){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.resume();if(!playing){playing=true;loop();}setMus();}catch(e){}}
+function stopMusic(){playing=false;clearTimeout(timer);setMus();}
+const mus=document.getElementById('mus');
+function setMus(){mus.textContent=playing?'♪':'🔇';mus.setAttribute('aria-label',playing?'Pausar música':'Poner música navideña');}
+mus.onclick=()=>playing?stopMusic():startMusic();setMus();
+
+/* nieve */
+const sc=document.getElementById('snow'),sx=sc.getContext('2d');let fl=[];
+function rs(){sc.width=innerWidth;sc.height=innerHeight;cf.width=innerWidth;cf.height=innerHeight;}
+const cf=document.getElementById('conf'),cx=cf.getContext('2d');
+addEventListener('resize',rs);rs();
+const calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
+for(let i=0;i<(calm?0:70);i++)fl.push({x:Math.random()*innerWidth,y:Math.random()*innerHeight,r:1+Math.random()*3,s:.4+Math.random()*1.1,w:Math.random()*6});
+let parts=[];
+function confetti(){if(calm)return;const c=['#d1162f','#f4c04e','#ffffff','#2fbf71','#4fd1ff'];
+  for(let i=0;i<160;i++)parts.push({x:innerWidth/2,y:innerHeight*.35,vx:(Math.random()-.5)*14,vy:-Math.random()*14-4,c:c[i%5],r:Math.random()*6.28,s:5+Math.random()*6,l:160});}
+function tick(){sx.clearRect(0,0,sc.width,sc.height);sx.fillStyle='#fff';
+  for(const f of fl){f.y+=f.s;f.w+=.02;f.x+=Math.sin(f.w)*.5;if(f.y>sc.height){f.y=-5;f.x=Math.random()*sc.width;}sx.globalAlpha=.8;sx.beginPath();sx.arc(f.x,f.y,f.r,0,7);sx.fill();}
+  cx.clearRect(0,0,cf.width,cf.height);
+  parts=parts.filter(p=>p.l-->0);for(const p of parts){p.vy+=.35;p.x+=p.vx;p.y+=p.vy;p.vx*=.99;p.r+=.2;cx.save();cx.translate(p.x,p.y);cx.rotate(p.r);cx.fillStyle=p.c;cx.fillRect(-p.s/2,-p.s/4,p.s,p.s/2);cx.restore();}
+  requestAnimationFrame(tick);}
+tick();
+
+function route(){const h=location.hash.replace(/^#/,'');const d=h?decode(h):null;app.classList.remove('open');if(d)reveal(d);else home();}
+addEventListener('hashchange',route);route();
+}
+</script>
+</body>
+</html>
